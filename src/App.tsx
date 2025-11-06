@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Navigation } from "./components/Navigation";
 import { HeroSection } from "./components/HeroSection";
 import { EventsSection } from "./components/EventsSection";
@@ -10,19 +11,91 @@ import { LocationsSection } from "./components/LocationsSection";
 import { ContactSection } from "./components/ContactSection";
 import { Footer } from "./components/Footer";
 import { Toaster } from "./components/ui/sonner";
+import { AdminLogin } from "./admin/AdminLogin";
+import { AdminDashboard } from "./admin/AdminDashboard";
+
+function useAuth() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const authStatus = localStorage.getItem("adminAuth") === "true";
+    setIsAuthenticated(authStatus);
+  }, []);
+
+  const login = () => {
+    localStorage.setItem("adminAuth", "true");
+    setIsAuthenticated(true);
+    window.history.pushState({}, "", "/admin/dashboard");
+  };
+
+  const logout = () => {
+    localStorage.removeItem("adminAuth");
+    setIsAuthenticated(false);
+    window.history.pushState({}, "", "/admin");
+  };
+
+  return { isAuthenticated, login, logout };
+}
 
 export default function App() {
+  const { isAuthenticated, login, logout } = useAuth();
+  const path = window.location.pathname;
+
+  const isLoginPage = path === '/admin';
+  const isDashboardPage = path === '/admin/dashboard';
+  const isAdminModule = isLoginPage || isDashboardPage;
+
+  if (isAdminModule) {
+    if (isAuthenticated && isLoginPage) {
+      window.history.replaceState({}, "", "/admin/dashboard");
+      return (
+        <div className="min-h-screen relative overflow-x-hidden">
+          <link 
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" 
+            rel="stylesheet" 
+          />
+          <AdminDashboard onLogout={logout} />
+        </div>
+      );
+    }
+    
+    if (isAuthenticated && isDashboardPage) {
+      return (
+        <div className="min-h-screen relative overflow-x-hidden">
+          <link 
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" 
+            rel="stylesheet" 
+          />
+          <AdminDashboard onLogout={logout} />
+        </div>
+      );
+    }
+
+    if (!isAuthenticated && isDashboardPage) {
+      window.history.replaceState({}, "", "/admin");
+    }
+
+    if (!isAuthenticated && isLoginPage) {
+      return (
+        <div className="min-h-screen relative overflow-x-hidden">
+          <link 
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" 
+            rel="stylesheet" 
+          />
+          <AdminLogin onLogin={login} />
+        </div>
+      );
+    }
+  }
+
   return (
     <div className="min-h-screen bg-black relative overflow-x-hidden">
-      {/* Google Font */}
       <link 
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" 
         rel="stylesheet" 
       />
 
-      {/* Dynamic LED Background Lighting Effect */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Animated gradient blobs */}
         <div 
           className="absolute top-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl animate-pulse"
           style={{
@@ -49,7 +122,6 @@ export default function App() {
         />
       </div>
 
-      {/* Add animation keyframes */}
       <style>{`
         @keyframes float {
           0%, 100% {
@@ -103,7 +175,6 @@ export default function App() {
         }
       `}</style>
 
-      {/* Main content with higher z-index */}
       <div className="relative z-10">
         <Navigation />
         <HeroSection />
