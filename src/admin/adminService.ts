@@ -22,12 +22,15 @@ interface BaseDocument {
 export interface Faq extends BaseDocument {
   question: string;
   answer: string;
+  status: 'active' | 'inactive';
 }
 
 export interface Testimonial extends BaseDocument {
   name: string;
   role: string;
   quote: string;
+  base64Image: string;
+  status: 'active' | 'inactive';
 }
 
 export interface Event extends BaseDocument {
@@ -52,16 +55,20 @@ export interface Reservation extends BaseDocument {
 
 export interface Location extends BaseDocument {
   name: string;
-  city: string;
   address: string;
-  hours: string;
+  district: string;
+  phone: string;
+  openTime: string;
+  closeTime: string;
+  latitude: number;
+  longitude: number;
+  status: 'active' | 'inactive';
 }
 
 export interface GalleryImage extends BaseDocument {
-  title: string;
-  url: string;
-  description: string;
-  location: string;
+  name: string;
+  base64Image: string;
+  status: 'active' | 'inactive';
 }
 
 export interface User extends BaseDocument {
